@@ -2,6 +2,7 @@ require("dotenv").config();
 const mysql = require("mysql2");
 const express = require("express");
 const bodyParser = require("body-parser");
+const renderManage = require("./views/manage");
 const app = express();
 const encoder = bodyParser.urlencoded({ extended: true });
 
@@ -48,7 +49,7 @@ app.get("/manage/:table", function (req, res) {
     // Get all rows
     connection.query(`SELECT * FROM ??`, [table], function (err, result) {
       if (err) throw err;
-      res.render("manage", { table: table, columns: columns, data: result, error: null });
+      res.send(renderManage({ table: table, columns: columns, data: result, error: null }));
     });
   });
 });
@@ -74,7 +75,7 @@ app.post("/manage/:table", encoder, function (req, res) {
       connection.query(`SHOW COLUMNS FROM ??`, [table], function(errCols, cols) {
         const colNames = cols.map(c => c.Field);
         connection.query(`SELECT * FROM ??`, [table], function (errRows, rows) {
-          res.render("manage", { table: table, columns: colNames, data: rows, error: "Error inserting data. Check constraints." });
+          res.send(renderManage({ table: table, columns: colNames, data: rows, error: "Error inserting data. Check constraints." }));
         });
       });
     } else {
@@ -100,7 +101,7 @@ app.post("/search/:table", encoder, function (req, res) {
 
     connection.query(`SELECT * FROM ?? WHERE ${whereClause}`, searchValues, function (err, result) {
       if (err) throw err;
-      res.render("manage", { table: table, columns: columns, data: result, error: null });
+      res.send(renderManage({ table: table, columns: columns, data: result, error: null }));
     });
   });
 });
